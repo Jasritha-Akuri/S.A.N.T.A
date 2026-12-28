@@ -1,0 +1,11 @@
+S.A.N.T.A Core trained knowledge base
+
+data/knowledge-base.json was built with tools/train.ts from:
+- Our own corpus (src/mind/corpus.ts)
+- "General-Knowledge" by MuskumPillerum on Hugging Face (MIT licence)
+  https://huggingface.co/datasets/MuskumPillerum/General-Knowledge
+  37,635 general knowledge question-answer pairs.
+
+No outside AI model or API is used at runtime. The data is stored as plain text facts.
+To retrain, put dataset files in data/datasets/ and run:
+  bun run tools/train.ts
