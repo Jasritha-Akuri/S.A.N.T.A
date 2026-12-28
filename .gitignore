@@ -1,5 +1,11 @@
-.env
+﻿.env
 .browser-profile/
 node_modules/
 *.log
-data/
+.cloud-attachments/
+.freebuff/
+dist/
+data/datasets/
+data/mind-memory.json
+.tmp-*/
+*.zip
