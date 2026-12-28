@@ -1,0 +1,10 @@
+.env
+.git
+dist
+tools
+scripts
+data/datasets
+data/mind-memory.json
+.cloud-attachments
+*.zip
+.tmp-*

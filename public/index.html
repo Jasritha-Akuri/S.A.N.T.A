@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S.A.N.T.A Control</title>
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="S.A.N.T.A (Santa AI): a local desktop assistant that sees your screen and acts on your commands.">
+  <link rel="icon" type="image/png" href="/assets/logo.png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="scene" aria-hidden="true">
+    <div class="sky"></div>
+    <div class="moon-glow"></div>
+    <div class="castle-layer">
+      <img class="castle-img" src="/assets/hogwarts.jpg" alt="">
+    </div>
+    <div class="scene-fade"></div>
+    <canvas id="magicScene"></canvas>
+  </div>
+  <canvas id="cursorFx" class="cursor-fx" aria-hidden="true"></canvas>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><img src="/assets/logo.png" alt=""></div>
+        <div class="brand-text">
+          <div class="brand-name">S.A.N.T.A.</div>
+          <div class="brand-sub">Santa AI - Winter at the Castle</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <span class="season-pill" aria-hidden="true">✦ Holiday Edition</span>
+        <span id="connectionPill" class="pill">
+          <span class="pill-dot"></span>
+          <span id="connectionText">Starting</span>
+        </span>
+        <button id="keyPill" class="pill pill-btn warn" type="button" title="Open connection settings">
+          <span class="pill-dot"></span>
+          <span id="keyText">No API key</span>
+        </button>
+        <button id="settingsBtn" class="icon-btn" type="button" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.2"></circle>
+            <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.96 4.6H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="console-panel" aria-label="S.A.N.T.A console">
+        <div class="hero">
+          <div class="orb-wrap" id="orbWrap" role="button" tabindex="0" aria-label="S.A.N.T.A owl in an enchanted frame. Click to make some magic.">
+            <div class="orb-ring ring-1"></div>
+            <div class="orb-ring ring-2"></div>
+            <div class="orb-stage" id="orbStage">
+              <img id="orbLogo" class="orb-logo" src="/assets/logo.png" alt="">
+              <span class="orb-sheen" aria-hidden="true"></span>
+              <span class="orb-flare flare-wand" aria-hidden="true"></span>
+              <span class="orb-flare flare-lantern" aria-hidden="true"></span>
+            </div>
+            <canvas id="orbFx" class="orb-fx" aria-hidden="true"></canvas>
+            <div id="orbLabel" class="orb-label">STANDBY</div>
+          </div>
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> WINTER AT THE CASTLE <span class="slash">//</span> <span id="systemState">ONLINE</span></div>
+            <div class="hero-greeting">
+              <h1 id="heroTitle">Season's greetings.</h1>
+            </div>
+            <p id="heroSub">Ask me anything, or give me a desktop command. I am our own AI, built here, with no API key.</p>
+            <div class="hero-tags">
+              <span class="tag">Own AI core</span>
+              <span class="tag">No API key</span>
+              <span class="tag">Plans each step</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="chat" class="chat" aria-live="polite" aria-label="Conversation"></div>
+
+        <div id="confirmSlot" class="confirm-slot"></div>
+
+        <div class="quick-row" aria-label="Quick commands">
+          <button class="chip" type="button" data-cmd="What can you do?"><span class="chip-ico" aria-hidden="true">✧</span>What can you do?</button>
+          <button class="chip" type="button" data-cmd="Open Notepad"><span class="chip-ico" aria-hidden="true">✎</span>Open Notepad</button>
+          <button class="chip" type="button" data-cmd="Open YouTube"><span class="chip-ico" aria-hidden="true">✦</span>Open YouTube</button>
+          <button class="chip" type="button" data-cmd="What time is it?"><span class="chip-ico" aria-hidden="true">☾</span>What time is it?</button>
+        </div>
+
+        <form id="commandForm" class="command-bar" autocomplete="off">
+          <button type="button" id="micBtn" class="round-btn" title="Speak a command" aria-label="Speak a command">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="11" rx="3"></rect>
+              <path d="M5.5 11a6.5 6.5 0 0 0 13 0"></path>
+              <path d="M12 17.5V21"></path>
+              <path d="M8.5 21h7"></path>
+            </svg>
+          </button>
+          <textarea id="commandInput" rows="1" maxlength="4000" placeholder="Ask me anything, or tell me what to do..." aria-label="Command"></textarea>
+          <button type="button" id="stopBtn" class="round-btn stop" title="Stop" aria-label="Stop" hidden>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+              <rect x="5" y="5" width="14" height="14" rx="2.5"></rect>
+            </svg>
+          </button>
+          <button type="submit" id="sendBtn" class="send-btn" title="Run command">
+            <span>Start</span>
+            <kbd>Enter</kbd>
+          </button>
+        </form>
+
+        <div class="hint-line">
+          <span id="autoRunHint">I answer your questions and act only on clear typed commands.</span>
+          <span class="key-hint"><kbd>Enter</kbd> to run <span class="dot-sep">·</span> <kbd>Shift</kbd>+<kbd>Enter</kbd> for a new line</span>
+        </div>
+      </section>
+
+      <aside class="side-panel" aria-label="Screen and activity">
+        <section class="card screen-card">
+          <div class="card-head">
+            <div class="card-title"><span class="pulse-dot"></span> SCREEN</div>
+            <div id="screenMeta" class="card-meta">Not viewed yet</div>
+          </div>
+          <div class="screen-frame">
+            <img id="screenImage" alt="View of your screen" hidden>
+            <div id="screenEmpty" class="screen-empty">
+              <div class="scan-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8"></path>
+                  <path d="M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8"></path>
+                  <path d="M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16"></path>
+                  <path d="M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"></path>
+                  <path d="M4 12h16"></path>
+                </svg>
+              </div>
+              <p>Your screen will appear here.</p>
+              <span>Press "Look now" to take a look.</span>
+            </div>
+            <div id="screenBusy" class="screen-busy" hidden>
+              <div class="scanner"></div>
+              <span>Watching your screen...</span>
+            </div>
+          </div>
+          <div class="screen-actions">
+            <button id="lookBtn" class="ghost-btn" type="button">Look now</button>
+            <button id="refreshBtn" class="ghost-btn" type="button">Refresh</button>
+          </div>
+        </section>
+
+        <section class="card activity-card">
+          <div class="card-head">
+            <div class="card-title">ACTIVITY</div>
+            <button id="clearLogBtn" class="text-btn" type="button">Clear</button>
+          </div>
+          <ol id="activity" class="activity" aria-live="polite"></ol>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <canvas id="snowScene" class="snow-scene" aria-hidden="true"></canvas>
+
+  <div class="snow-controls" role="group" aria-label="Snow controls">
+    <button id="snowToggle" class="snow-ctl" type="button" aria-pressed="true" title="Turn snow off">
+      <span class="snow-ctl-dot" aria-hidden="true"></span>
+      <span id="snowToggleText">Snow on</span>
+    </button>
+    <button id="snowReset" class="snow-ctl" type="button" title="Reset the snow">Reset snow</button>
+  </div>
+
+  <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
+    <form id="settingsForm" method="dialog" class="settings-body">
+      <div class="dialog-head">
+        <div>
+          <div class="eyebrow">CONNECTION</div>
+          <h2 id="settingsTitle">Settings</h2>
+        </div>
+        <button type="button" id="closeSettingsX" class="icon-btn" aria-label="Close settings">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"></path>
+          </svg>
+        </button>
+      </div>
+
+      <label class="field">
+        <span>AI service</span>
+        <select id="providerSelect"></select>
+      </label>
+
+      <label class="field">
+        <span>Model</span>
+        <input id="modelInput" type="text" spellcheck="false" maxlength="120" placeholder="Model name">
+      </label>
+
+      <label class="field" id="apiKeyField">
+        <span>API key</span>
+        <div class="key-row">
+          <input id="apiKeyInput" type="password" spellcheck="false" autocomplete="off" maxlength="700" placeholder="Paste your API key here">
+          <button type="button" id="toggleKeyBtn" class="ghost-btn small">Show</button>
+        </div>
+      </label>
+
+      <p id="keyHelp" class="field-help"></p>
+      <a id="keyLink" class="setup-link" href="#" target="_blank" rel="noopener noreferrer">Get an API key</a>
+
+      <div class="settings-divider"></div>
+
+      <label class="switch-row">
+        <span>
+          <strong>Speak replies</strong>
+          <small>Read S.A.N.T.A answers aloud.</small>
+        </span>
+        <input id="voiceToggle" type="checkbox" class="switch">
+      </label>
+
+      <label class="switch-row">
+        <span>
+          <strong>Show me the plan first</strong>
+          <small>Ask before every group of actions. Important steps always need approval.</small>
+        </span>
+        <input id="askEachToggle" type="checkbox" class="switch">
+      </label>
+
+      <p class="dialog-note">The microphone button uses your browser's speech input. It works best in Edge or Chrome. Your key stays on this computer in the <code>.env</code> file. The default choice is S.A.N.T.A Core, our own AI. It runs on this computer and needs no key.</p>
+
+      <div class="dialog-actions">
+        <button type="button" id="cancelSettingsBtn" class="ghost-btn">Cancel</button>
+        <button type="submit" class="send-btn">Save settings</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
